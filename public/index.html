@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Content Scheduler</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app__header">
+      <button class="menu-button" id="menu-toggle" aria-label="Open menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <nav class="menu" id="menu">
+        <a href="/">Dashboard</a>
+        <a href="/settings.html">Settings</a>
+      </nav>
+      <div>
+        <h1>Social Content Scheduler</h1>
+        <p>Plan TikTok & Instagram posts directly from Google Cloud Storage.</p>
+      </div>
+      <div class="header__status">
+        <span class="status-indicator" id="health-indicator"></span>
+        <span id="health-label">Checking API...</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <header class="panel__header">
+          <h2>Library</h2>
+          <div class="panel__meta">
+            <select id="media-filter">
+              <option value="photo">Photos</option>
+              <option value="reel">Reels</option>
+            </select>
+            <button type="button" id="select-all" class="secondary">Select all</button>
+            <span id="selection-count" class="selection-count">0 selected</span>
+          </div>
+        </header>
+        <ul id="asset-list" class="asset-list"></ul>
+      </section>
+
+      <section class="panel">
+        <header class="panel__header">
+          <h2>Composer</h2>
+        </header>
+        <div id="preview" class="preview placeholder">
+          Select an asset to see the preview.
+        </div>
+        <form id="schedule-form" class="form">
+          <fieldset class="platform-toggle" aria-label="Platform selection">
+            <legend>Platform</legend>
+            <div class="platform-toggle__options">
+              <button
+                type="button"
+                class="platform-toggle__button active"
+                data-platform-option="tiktok"
+                aria-pressed="true"
+              >
+                TikTok
+              </button>
+              <button
+                type="button"
+                class="platform-toggle__button"
+                data-platform-option="instagram"
+                aria-pressed="false"
+              >
+                Instagram
+              </button>
+              <button
+                type="button"
+                class="platform-toggle__button"
+                data-platform-option="both"
+                aria-pressed="false"
+              >
+                Both
+              </button>
+            </div>
+          </fieldset>
+          <label>
+            Caption
+            <textarea name="caption" rows="3" required placeholder="Tell your story..."></textarea>
+          </label>
+          <label class="checkbox caption-toggle">
+            <input
+              type="checkbox"
+              name="cycleDefaultCaptions"
+              disabled
+              title="Assign a random saved caption to each selected asset"
+            />
+            Cycle default captions
+          </label>
+          <div class="schedule-window" id="schedule-window">
+            <label class="schedule-window__single">
+              Scheduled time
+              <input type="datetime-local" name="scheduledFor" required />
+            </label>
+            <div class="schedule-window__range">
+              <label>
+                Window start
+                <input type="datetime-local" name="scheduledRangeStart" />
+              </label>
+              <label>
+                Window end
+                <input type="datetime-local" name="scheduledRangeEnd" />
+              </label>
+            </div>
+            <p class="schedule-window__hint">
+              We'll spread selected assets evenly between the start and end times.
+            </p>
+          </div>
+          <fieldset>
+            <legend>Audio (for reels)</legend>
+            <label>
+              Audio track
+              <select id="audio-track" name="audioTrack">
+                <option value="">No audio</option>
+              </select>
+            </label>
+            <label class="checkbox">
+              <input type="checkbox" id="audio-random" name="audioRandom" />
+              Random track
+            </label>
+            <p class="form__hint">If random is selected, an audio track is chosen at scheduling time.</p>
+          </fieldset>
+          <fieldset>
+            <legend>TikTok settings</legend>
+            <label class="checkbox"><input type="checkbox" name="allowDuet" /> Allow duets</label>
+            <label class="checkbox"><input type="checkbox" name="allowStitch" /> Allow stitch</label>
+            <label class="checkbox">
+              <input type="checkbox" name="commentDisabled" />
+              Disable comments
+            </label>
+            <label>
+              Visibility
+              <select name="visibility">
+                <option value="public">Public</option>
+                <option value="friends">Friends</option>
+                <option value="private">Private</option>
+              </select>
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Instagram settings</legend>
+            <label class="checkbox"><input type="checkbox" name="shareToFeed" /> Share to feed</label>
+            <label class="checkbox"><input type="checkbox" name="shareToStory" /> Share to story</label>
+            <label class="checkbox"><input type="checkbox" name="allowComments" /> Allow comments</label>
+            <label class="checkbox"><input type="checkbox" name="brandedContent" /> Branded content</label>
+          </fieldset>
+          <button type="button" id="save-default-settings" class="secondary">
+            Save defaults
+          </button>
+          <div class="form__actions">
+            <button type="submit" class="primary">Add to queue</button>
+          </div>
+          <p class="form__status" id="form-status"></p>
+        </form>
+      </section>
+
+      <section class="panel">
+        <header class="panel__header">
+          <h2>Schedule</h2>
+          <div class="panel__header-actions">
+            <button id="refresh-jobs" type="button">Refresh</button>
+            <button id="clear-jobs" type="button" class="ghost">Clear queue</button>
+          </div>
+        </header>
+        <table class="jobs-table">
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Platform</th>
+              <th>When</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="jobs-table-body"></tbody>
+        </table>
+        <div class="schedule-actions">
+          <button id="run-all-jobs" type="button" class="secondary">Schedule now</button>
+        </div>
+      </section>
+
+    </main>
+
+    <script type="module" src="assets/main.js"></script>
+  </body>
+</html>

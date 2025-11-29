@@ -1,0 +1,37 @@
+{
+  "name": "schedule",
+  "version": "1.0.0",
+  "description": "",
+  "main": "dist/server/index.js",
+  "scripts": {
+    "dev": "concurrently \"npm:dev:server\" \"npm:watch:client\"",
+    "dev:server": "ts-node-dev --respawn --transpile-only src/server/index.ts",
+    "watch:client": "npm run build:client -- --watch",
+    "build": "npm run build:client && npm run build:server",
+    "build:client": "esbuild src/client/main.ts src/client/settings.ts --bundle --sourcemap --outdir=public/assets --format=esm --target=es2020",
+    "build:server": "tsc -p tsconfig.json",
+    "start": "node dist/server/index.js",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@google-cloud/storage": "^7.17.3",
+    "@aws-sdk/client-secrets-manager": "^3.665.0",
+    "@slack/web-api": "^7.12.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "heic-convert": "^2.1.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.5",
+    "@types/node": "^24.10.1",
+    "concurrently": "^9.2.1",
+    "esbuild": "^0.27.0",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.9.3"
+  }
+}

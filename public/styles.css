@@ -1,0 +1,464 @@
+:root {
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: #0f172a;
+  background-color: #f8fafc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.app__header {
+  padding: 1.5rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #0f172a;
+  color: #fff;
+  flex-wrap: wrap;
+  gap: 1rem;
+  position: relative;
+}
+
+.menu-button {
+  background: transparent;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.4rem;
+  cursor: pointer;
+}
+
+.menu-button span {
+  width: 1.5rem;
+  height: 0.18rem;
+  background: #fff;
+  border-radius: 999px;
+}
+
+.menu {
+  position: absolute;
+  top: 100%;
+  left: 1.5rem;
+  background: #1e293b;
+  padding: 0.5rem 0;
+  border-radius: 0.75rem;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-10px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 10;
+}
+
+.menu.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.menu a {
+  color: #fff;
+  text-decoration: none;
+  padding: 0.6rem 1rem;
+}
+
+.menu a[aria-current="page"],
+.menu a:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.panel {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 1rem;
+  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.panel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.panel__header-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.panel__header-actions button {
+  width: 120px;
+}
+
+.asset-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.asset-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  cursor: pointer;
+  transition: border 0.2s, box-shadow 0.2s;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.asset-card:hover,
+.asset-card.active {
+  border-color: #6366f1;
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.2);
+}
+
+.asset-card__checkbox {
+  padding-top: 0.2rem;
+}
+
+.asset-card__details {
+  flex: 1;
+}
+
+.asset-card__checkbox input {
+  width: 18px;
+  height: 18px;
+}
+
+.preview {
+  min-height: 200px;
+  border: 1px dashed #cbd5f5;
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+}
+
+.preview img,
+.preview video {
+  max-width: 100%;
+  border-radius: 0.75rem;
+}
+
+.preview.placeholder {
+  color: #475569;
+  font-style: italic;
+}
+
+.preview-message {
+  text-align: center;
+  color: #475569;
+}
+
+.preview-message a {
+  color: #6366f1;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.form label,
+.form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+  color: #1e293b;
+}
+
+.form label.checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form label.checkbox input[type="checkbox"] {
+  margin: 0;
+}
+
+input,
+select,
+textarea {
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid #cbd5f5;
+  font-size: 1rem;
+}
+
+fieldset {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+}
+
+.schedule-window {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.schedule-window__range {
+  display: none;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.5rem;
+}
+
+.schedule-window__hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.schedule-window.multiple .schedule-window__single {
+  display: none;
+}
+
+.schedule-window.multiple .schedule-window__range {
+  display: grid;
+}
+
+.schedule-window.multiple .schedule-window__hint {
+  display: block;
+}
+
+.schedule-window:not(.multiple) .schedule-window__hint {
+  display: none;
+}
+
+.platform-toggle {
+  gap: 0.5rem;
+}
+
+.platform-toggle__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.5rem;
+}
+
+.platform-toggle__button {
+  border: 1px solid #cbd5f5;
+  background: #fff;
+  color: #0f172a;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.platform-toggle__button.active {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
+}
+
+button {
+  padding: 0.6rem 1rem;
+  border-radius: 0.6rem;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  background: #6366f1;
+  color: #fff;
+}
+
+.secondary {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.ghost {
+  background: transparent;
+  border: 1px solid #cbd5f5;
+  color: #0f172a;
+}
+
+.schedule-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.jobs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.jobs-table th,
+.jobs-table td {
+  padding: 0.6rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.job-actions {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.job-asset-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.icon-button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #cbd5f5;
+  background: transparent;
+  color: #0f172a;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0;
+}
+
+.badge {
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
+.badge.queued {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge.processing {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.badge.completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge.failed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.form__status {
+  min-height: 1.5rem;
+  font-size: 0.9rem;
+}
+
+.form__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+#schedule-form #save-default-settings,
+#schedule-form .form__actions button {
+  width: 100%;
+}
+
+.settings-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.5rem;
+}
+
+.settings-form fieldset legend {
+  grid-column: 1 / -1;
+}
+
+.settings-form label {
+  min-width: 0;
+}
+
+.settings-form .checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.settings-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.header__status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.status-indicator {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: #facc15;
+}
+
+.status-indicator.ok {
+  background: #22c55e;
+}
+
+.status-indicator.error {
+  background: #ef4444;
+}
+
+@media (max-width: 768px) {
+  .app__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .menu {
+    position: static;
+    width: 100%;
+    box-shadow: none;
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+    background: transparent;
+    padding: 0;
+  }
+
+  .menu a {
+    padding: 0.2rem 0;
+  }
+}

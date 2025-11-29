@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings - Content Scheduler</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app__header">
+      <button class="menu-button" id="menu-toggle" aria-label="Open menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <nav class="menu" id="menu">
+        <a href="/">Dashboard</a>
+        <a href="/settings.html" aria-current="page">Settings</a>
+      </nav>
+      <div>
+        <h1>Settings</h1>
+        <p>Manage API credentials, queue timing, and integrations.</p>
+      </div>
+    </header>
+
+    <main class="layout settings-layout">
+      <section class="panel">
+        <header class="panel__header">
+          <h2>Platform Settings</h2>
+          <p>Edit values and hit save to persist immediately.</p>
+        </header>
+        <form id="settings-form" class="form settings-form">
+          <fieldset>
+            <legend>Runtime</legend>
+            <label>
+              Server port
+              <input type="number" name="port" min="1" max="65535" />
+            </label>
+            <label>
+              Queue poll interval (ms)
+              <input type="number" name="jobPollIntervalMs" min="1000" step="500" />
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Google Cloud Storage</legend>
+            <label>Project ID<input type="text" name="gcpProjectId" /></label>
+            <label>Bucket<input type="text" name="gcsBucket" /></label>
+            <label>Credentials (JSON path)<input type="text" name="googleCredentialsPath" /></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>TikTok OAuth</legend>
+            <label>Client key<input type="text" name="tiktokClientKey" /></label>
+            <label>Client secret<input type="text" name="tiktokClientSecret" /></label>
+            <label>Redirect URI<input type="url" name="tiktokRedirectUri" /></label>
+            <label>Access token<input type="text" name="tiktokAccessToken" /></label>
+            <label>Open ID<input type="text" name="tiktokOpenId" /></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Instagram</legend>
+            <label>Business Account ID<input type="text" name="igBusinessAccountId" /></label>
+            <label>App ID<input type="text" name="igAppId" /></label>
+            <label>App Secret<input type="text" name="igAppSecret" /></label>
+            <label>Redirect URI<input type="url" name="igRedirectUri" /></label>
+            <label>Access token<input type="text" name="igAccessToken" /></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Default Captions</legend>
+            <label>
+              Caption 1
+              <textarea name="defaultCaption1" rows="2" placeholder="Write a go-to caption..."></textarea>
+            </label>
+            <label>
+              Caption 2
+              <textarea name="defaultCaption2" rows="2" placeholder="Another variation..."></textarea>
+            </label>
+            <label>
+              Caption 3
+              <textarea name="defaultCaption3" rows="2" placeholder="One more option..."></textarea>
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Slack</legend>
+            <label>Bot token<input type="text" name="slackBotToken" /></label>
+            <label>Channel ID<input type="text" name="slackChannel" /></label>
+            <label>User ID<input type="text" name="slackUserId" /></label>
+            <label class="checkbox">
+              <input type="checkbox" name="enableSlackNotifications" />
+              Enable Slack notifications
+            </label>
+          </fieldset>
+
+          <div class="form__actions">
+            <button type="submit" class="primary">Save settings</button>
+            <span id="settings-status" class="form__status"></span>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script type="module" src="assets/settings.js"></script>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "assets": [
+    {
+      "id": "mock-photo-1",
+      "name": "Summer Campaign Still",
+      "mediaType": "photo",
+      "contentType": "image/jpeg",
+      "publicUrl": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+      "size": 245678,
+      "updatedAt": "2024-07-01T10:00:00.000Z"
+    },
+    {
+      "id": "mock-photo-2",
+      "name": "Product Macro Shot",
+      "mediaType": "photo",
+      "contentType": "image/jpeg",
+      "publicUrl": "https://images.unsplash.com/photo-1512499617640-c2f999098ef1",
+      "size": 198765,
+      "updatedAt": "2024-07-11T15:45:00.000Z"
+    },
+    {
+      "id": "mock-reel-1",
+      "name": "Behind the Scenes Reel",
+      "mediaType": "reel",
+      "contentType": "video/mp4",
+      "publicUrl": "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4",
+      "size": 10245678,
+      "updatedAt": "2024-07-18T09:15:00.000Z"
+    },
+    {
+      "id": "mock-reel-2",
+      "name": "Feature Highlight Reel",
+      "mediaType": "reel",
+      "contentType": "video/mp4",
+      "publicUrl": "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_30mb.mp4",
+      "size": 24567890,
+      "updatedAt": "2024-08-05T13:30:00.000Z"
+    }
+  ]
+}
+
