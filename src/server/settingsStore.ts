@@ -13,6 +13,10 @@ import type {
   GoogleServiceAccount,
 } from "../shared/types";
 
+type StringSettingKey = {
+  [K in keyof AppSettings]-?: AppSettings[K] extends string | undefined ? K : never;
+}[keyof AppSettings];
+
 const SETTINGS_PATH = path.join(process.cwd(), "data", "settings.json");
 const CAPTION_SLOTS = 3;
 const SECRET_KEYS: (keyof AppSettings)[] = [
@@ -29,6 +33,25 @@ const SECRET_KEYS: (keyof AppSettings)[] = [
   "igBusinessAccountId",
   "tiktokRedirectUri",
   "igRedirectUri",
+  "slackBotToken",
+  "slackChannel",
+  "slackUserId",
+];
+
+const STRING_SECRET_KEYS: StringSettingKey[] = [
+  "gcpProjectId",
+  "gcsBucket",
+  "googleCredentialsPath",
+  "tiktokAccessToken",
+  "tiktokOpenId",
+  "tiktokClientKey",
+  "tiktokClientSecret",
+  "tiktokRedirectUri",
+  "igRedirectUri",
+  "igBusinessAccountId",
+  "igAppId",
+  "igAppSecret",
+  "igAccessToken",
   "slackBotToken",
   "slackChannel",
   "slackUserId",
@@ -94,6 +117,24 @@ const findObjectValue = (
   return undefined;
 };
 
+const normalizeStringSetting = (value: unknown): string | undefined => {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+};
+
+const mergeSecretStringSettings = (
+  target: AppSettings,
+  patch: Partial<AppSettings>,
+): void => {
+  for (const key of STRING_SECRET_KEYS) {
+    const normalized = normalizeStringSetting(patch[key]);
+    if (normalized !== undefined) {
+      target[key] = normalized;
+    }
+  }
+};
+
 const secretsManagerClient = new SecretsManagerClient({
   region: process.env.AWS_REGION ?? process.env.AWS_DEFAULT_REGION,
 });
@@ -150,24 +191,35 @@ const parseServiceAccountJson = (
 const defaultSettings: AppSettings = {
   port: Number(process.env.PORT ?? 4000),
   jobPollIntervalMs: Number(process.env.JOB_POLL_INTERVAL_MS ?? 5000),
+
+  // Google / GCP
   gcpProjectId: envSetting("GCP_PROJECT_ID"),
-  gcsBucket: envSetting("GCS_BUCKET"),
-  googleCredentialsPath: undefined,
-  googleServiceAccount: parseServiceAccountJson(envSetting("GOOGLE_SERVICE_ACCOUNT_JSON")),
+  gcsBucket: envSetting("GCP_BUCKET"),
+  googleCredentialsPath: envSetting("GCP_CREDENTIALS_PATH"),
+  googleServiceAccount: parseServiceAccountJson(
+    envSetting("GCP_SERVICE_ACCOUNT_JSON"),
+  ),
+
+  // TikTok
   tiktokAccessToken: envSetting("TIKTOK_ACCESS_TOKEN"),
   tiktokOpenId: envSetting("TIKTOK_OPEN_ID"),
   tiktokClientKey: envSetting("TIKTOK_CLIENT_KEY"),
   tiktokClientSecret: envSetting("TIKTOK_CLIENT_SECRET"),
   tiktokRedirectUri: envSetting("TIKTOK_REDIRECT_URI"),
+
+  // Instagram
   igRedirectUri: envSetting("IG_REDIRECT_URI"),
   igBusinessAccountId: envSetting("IG_BUSINESS_ACCOUNT_ID"),
   igAppId: envSetting("IG_APP_ID"),
   igAppSecret: envSetting("IG_APP_SECRET"),
   igAccessToken: envSetting("IG_ACCESS_TOKEN"),
+
+  // Slack
   slackBotToken: envSetting("SLACK_BOT_TOKEN"),
   slackChannel: envSetting("SLACK_CHANNEL"),
   slackUserId: envSetting("SLACK_USER_ID"),
   enableSlackNotifications: envSetting("SLACK_BOT_TOKEN") ? true : false,
+
   defaultCaptions: createEmptyCaptions(),
 };
 
@@ -177,6 +229,7 @@ export class SettingsStore extends EventEmitter {
   constructor() {
     super();
     this.settings = this.loadFromDisk() ?? defaultSettings;
+    void this.hydrateFromSecretsManager();
   }
 
   getSettings(): AppSettings {
@@ -184,12 +237,21 @@ export class SettingsStore extends EventEmitter {
   }
 
   async update(patch: Partial<AppSettings>): Promise<AppSettings> {
-    await syncSecretsToAws(patch);
+    return this.applyPatch(patch, { syncToAws: true });
+  }
+
+  private async applyPatch(
+    patch: Partial<AppSettings>,
+    options?: { syncToAws?: boolean },
+  ): Promise<AppSettings> {
+    if (options?.syncToAws !== false) {
+      await syncSecretsToAws(patch);
+    }
+
     const sanitizedPatch = stripSecrets(patch);
     const next: AppSettings = {
       ...this.settings,
       ...sanitizedPatch,
-      googleCredentialsPath: undefined,
       port: normalizeNumber(patch.port ?? this.settings.port, 4000),
       jobPollIntervalMs: normalizeNumber(
         patch.jobPollIntervalMs ?? this.settings.jobPollIntervalMs,
@@ -203,10 +265,28 @@ export class SettingsStore extends EventEmitter {
         this.settings.defaultCaptions,
       ),
     };
+    mergeSecretStringSettings(next, patch);
+    next.enableSlackNotifications = resolveSlackNotificationsFlag(patch, next);
     this.settings = next;
     await this.persist();
     this.emit("change", next);
     return next;
+  }
+
+  private async hydrateFromSecretsManager(): Promise<void> {
+    const secretId = process.env.APP_SETTINGS_SECRET_ID;
+    if (!secretId) return;
+
+    try {
+      const secretPayload = await readExistingSecret(secretId);
+      const patch = buildPatchFromSecretPayload(secretPayload);
+      if (Object.keys(patch).length === 0) return;
+
+      primeEnvFromSecrets(patch);
+      await this.applyPatch(patch, { syncToAws: false });
+    } catch (error) {
+      console.warn("Failed to hydrate settings from Secrets Manager:", error);
+    }
   }
 
   private loadFromDisk(): AppSettings | undefined {
@@ -218,7 +298,8 @@ export class SettingsStore extends EventEmitter {
       return {
         ...defaultSettings,
         ...sanitizedContent,
-        googleCredentialsPath: undefined,
+        // When loading from disk, don't trust old paths/keys; rely on env + secrets.
+        googleCredentialsPath: defaultSettings.googleCredentialsPath,
         googleServiceAccount: defaultSettings.googleServiceAccount,
         port: normalizeNumber(content.port ?? defaultSettings.port, 4000),
         jobPollIntervalMs: normalizeNumber(
@@ -306,6 +387,66 @@ const normalizeServiceAccountInput = (
     return parseServiceAccountJson(value);
   }
   return normalizeServiceAccount(value);
+};
+
+const serializeServiceAccount = (
+  serviceAccount: GoogleServiceAccount | undefined,
+): string | undefined => {
+  if (!serviceAccount) return undefined;
+  try {
+    return JSON.stringify(serviceAccount);
+  } catch (error) {
+    console.warn("Unable to serialize service account for env injection.", error);
+    return undefined;
+  }
+};
+
+const setEnvIfMissing = (key: string, value?: string): void => {
+  if (!value) return;
+  if (process.env[key]) return;
+  process.env[key] = value;
+};
+
+const primeEnvFromSecrets = (patch: Partial<AppSettings>): void => {
+  setEnvIfMissing("GCP_PROJECT_ID", patch.gcpProjectId);
+  setEnvIfMissing("GCP_BUCKET", patch.gcsBucket);
+  setEnvIfMissing("GCP_CREDENTIALS_PATH", patch.googleCredentialsPath);
+  const serialized = serializeServiceAccount(patch.googleServiceAccount);
+  setEnvIfMissing("GCP_SERVICE_ACCOUNT_JSON", serialized);
+};
+
+const buildPatchFromSecretPayload = (
+  secret: Record<string, unknown>,
+): Partial<AppSettings> => {
+  const patch: Partial<AppSettings> = {};
+
+  for (const key of STRING_SECRET_KEYS) {
+    const normalized = normalizeStringSetting(secret[key]);
+    if (normalized) {
+      (patch as Record<string, string>)[key] = normalized;
+    }
+  }
+
+  const googleFromSecret =
+    (secret as Record<string, unknown>).googleServiceAccount ??
+    (secret as Record<string, unknown>).GOOGLE_SERVICE_ACCOUNT_JSON;
+  const normalizedGoogle = normalizeServiceAccountInput(googleFromSecret);
+  if (normalizedGoogle) {
+    patch.googleServiceAccount = normalizedGoogle;
+  }
+
+  return patch;
+};
+
+const resolveSlackNotificationsFlag = (
+  patch: Partial<AppSettings>,
+  next: AppSettings,
+): boolean => {
+  if (typeof patch.enableSlackNotifications === "boolean") {
+    return patch.enableSlackNotifications;
+  }
+  if (next.enableSlackNotifications) return true;
+  return Boolean(next.slackBotToken);
 };
 
 const extractSecretUpdates = (patch: Partial<AppSettings>): Record<string, unknown> => {
